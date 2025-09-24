@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>鹤城反恐与巡特警支队刷题系统</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            animation: fadeInDown 0.5s ease;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .file-upload {
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .file-upload:hover {
+            background: #f0f0ff;
+            border-color: #764ba2;
+        }
+
+        .file-upload input[type="file"] {
+            display: none;
+        }
+
+        .upload-icon {
+            font-size: 3em;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .quiz-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .quiz-mode-selector {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: #667eea;
+            color: white;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .mode-btn.active {
+            background: #764ba2;
+        }
+
+        .question-container {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .question-number {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .question-type {
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        .question-text {
+            font-size: 1.2em;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            color: #333;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+            position: relative;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: #f0f0ff;
+        }
+
+        .option.correct {
+            border-color: #4caf50;
+            background: #e8f5e9;
+        }
+
+        .option.incorrect {
+            border-color: #f44336;
+            background: #ffebee;
+        }
+
+        .option-label {
+            font-weight: bold;
+            color: #667eea;
+            margin-right: 10px;
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-success {
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #45a049;
+        }
+
+        .answer-display {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f0f8ff;
+            border-radius: 10px;
+            border-left: 4px solid #4caf50;
+            display: none;
+        }
+
+        .answer-display.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+        }
+
+        .error-log {
+            max-height: 200px;
+            overflow-y: auto;
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 5px;
+            padding: 10px;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+
+        .error-item {
+            margin-bottom: 5px;
+            color: #856404;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .quick-nav {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+            gap: 5px;
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .nav-btn {
+            padding: 8px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 0.9em;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            background: #f0f0ff;
+            border-color: #667eea;
+        }
+
+        .nav-btn.answered {
+            background: #4caf50;
+            color: white;
+        }
+
+        .nav-btn.current {
+            background: #667eea;
+            color: white;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        .modal h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .result-summary {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .result-item {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f8f9fa;
+        }
+
+        .result-item.correct {
+            background: #e8f5e9;
+            color: #4caf50;
+        }
+
+        .result-item.incorrect {
+            background: #ffebee;
+            color: #f44336;
+        }
+
+        .result-number {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .quiz-stats {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .control-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 鹤城反恐与巡特警支队刷题系统</h1>
+            <p>导入Excel题库，开始高效学习之旅</p>
+        </div>
+
+        <div class="card" id="uploadSection">
+            <h2>📂 题库管理</h2>
+            <div class="file-upload" onclick="document.getElementById('fileInput').click()">
+                <div class="upload-icon">📁</div>
+                <h3>点击上传Excel题库文件</h3>
+                <p>支持 .xls 和 .xlsx 格式</p>
+                <input type="file" id="fileInput" accept=".xls,.xlsx" multiple>
+            </div>
+            <div id="fileList" style="margin-top: 20px;"></div>
+            <div style="margin-top: 20px;">
+                <button class="btn btn-secondary" onclick="showDebugInfo()" style="margin-right: 10px;">查看调试信息</button>
+                <button class="btn btn-primary" onclick="testFileReading()">测试文件读取</button>
+                <p style="margin-top: 10px; color: #666; font-size: 0.9em;">
+                    提示：如果题目加载失败，请按F12打开控制台查看详细错误信息
+                </p>
+            </div>
+        </div>
+
+        <div class="card" id="statsSection" style="display: none;">
+            <h2>📊 题库统计</h2>
+            <div class="quiz-stats">
+                <div class="stat-card">
+                    <h3 id="totalQuestions">0</h3>
+                    <p>总题目</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="singleChoice">0</h3>
+                    <p>单选题</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="multiChoice">0</h3>
+                    <p>多选题</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="trueFalse">0</h3>
+                    <p>判断题</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" id="modeSection" style="display: none;">
+            <h2>🎯 选择练习模式</h2>
+            <div class="quiz-mode-selector">
+                <button class="mode-btn" onclick="startQuiz('all')">全部题目</button>
+                <button class="mode-btn" onclick="startQuiz('single')">单选题</button>
+                <button class="mode-btn" onclick="startQuiz('multi')">多选题</button>
+                <button class="mode-btn" onclick="startQuiz('judge')">判断题</button>
+                <button class="mode-btn" onclick="startQuiz('random')">随机60题</button>
+                <button class="mode-btn" onclick="startQuiz('error')">错题重做</button>
+            </div>
+        </div>
+	<div class="card" id="uploadSection">
+    	  <h2>📂 题库管理</h2>
+    	  <div id="fileList" style="margin-top: 20px;"></div>
+   	  <div style="margin-top: 20px;">
+       	    <button class="btn btn-secondary" onclick="clearAllData()" style="margin-right: 10px;">清空题库</button>
+       	   <button class="btn btn-primary" onclick="testFileReading()">测试文件读取</button>
+           </div>
+	</div>
+
+        <div class="card" id="quizSection" style="display: none;">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar" style="width: 0%;"></div>
+            </div>
+            
+            <div class="question-container" id="questionContainer">
+                <div class="question-header">
+                    <div class="question-number" id="questionNumber">第 1 题</div>
+                    <div class="question-type" id="questionType">单选题</div>
+                </div>
+                
+                <div class="question-text" id="questionText">
+                    题目加载中...
+                </div>
+                
+                <div class="options" id="optionsContainer">
+                    <!-- 选项将动态生成 -->
+                </div>
+                
+                <div class="answer-display" id="answerDisplay">
+                    <strong>正确答案：</strong><span id="correctAnswer"></span>
+                    <div id="explanation" style="margin-top: 10px;"></div>
+                </div>
+                
+                <div class="control-buttons">
+                    <button class="btn btn-secondary" onclick="previousQuestion()">上一题</button>
+                    <button class="btn btn-success" onclick="submitAnswer()">提交答案</button>
+                    <button class="btn btn-primary" onclick="showAnswer()">查看答案</button>
+                    <button class="btn btn-primary" onclick="nextQuestion()">下一题</button>
+                    <button class="btn btn-secondary" onclick="endQuiz()">结束练习</button>
+                </div>
+            </div>
+            
+            <div style="margin-top: 30px;">
+                <h3>快速导航</h3>
+                <div class="quick-nav" id="quickNav">
+                    <!-- 题目导航按钮将动态生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 结果模态框 -->
+    <div class="modal" id="resultModal">
+        <div class="modal-content">
+            <h2>🎉 练习完成！</h2>
+            <div class="result-summary">
+                <div class="result-item correct">
+                    <div class="result-number" id="correctCount">0</div>
+                    <p>答对题数</p>
+                </div>
+                <div class="result-item incorrect">
+                    <div class="result-number" id="incorrectCount">0</div>
+                    <p>答错题数</p>
+                </div>
+            </div>
+            <div style="text-align: center; margin-bottom: 20px;">
+                <p style="font-size: 1.2em;">正确率：<strong id="accuracy">0%</strong></p>
+            </div>
+            <div class="control-buttons">
+                <button class="btn btn-primary" onclick="closeModal()">继续练习</button>
+                <button class="btn btn-success" onclick="reviewErrors()">查看错题</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let allQuestions = [];
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let userAnswers = [];
+        let errorQuestions = [];
+
+        // 文件上传处理
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const files = e.target.files;
+            if (files.length === 0) return;
+            
+            const fileList = document.getElementById('fileList');
+    	    // 注意：这里不清空fileList，让文件名可以累加显示
+   	    if (!fileList.innerHTML.includes('<h3>')) {
+        fileList.innerHTML = '<h3>已加载的题库：</h3>';
+        }
+            
+            console.log('📤 开始上传文件...');
+            console.log('文件数量:', files.length);
+            
+            
+            
+            for (let file of files) {
+                console.log(`处理文件: ${file.name}, 大小: ${file.size} bytes`);
+                readExcelFile(file);
+            }
+        });
+
+        // 读取Excel文件
+        function readExcelFile(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, {type: 'array'});
+                    
+                    let totalLoaded = 0;
+                    let totalErrors = 0;
+                    
+                    console.log('='.repeat(50));
+                    console.log(`📁 开始处理文件: ${file.name}`);
+                    console.log(`工作表数量: ${workbook.SheetNames.length}`);
+                    
+                    workbook.SheetNames.forEach(sheetName => {
+                        const worksheet = workbook.Sheets[sheetName];
+                        
+                        // 先尝试用默认方式读取
+                        let jsonData = XLSX.utils.sheet_to_json(worksheet);
+                        
+                        // 检查是否列名被错误解析（出现__EMPTY等）
+                        if (jsonData.length > 0 && Object.keys(jsonData[0]).some(key => key.includes('__EMPTY'))) {
+                            console.log('检测到列名解析问题，使用自定义列名...');
+                            
+                            // 如果第一行是标题行，手动处理
+                            const firstRow = jsonData[0];
+                            if (firstRow['__EMPTY'] === '题目' || firstRow['单选类'] === '编号') {
+                                // 第一行是标题，重新解析，跳过第一行
+                                jsonData = XLSX.utils.sheet_to_json(worksheet, {
+                                    range: 1, // 从第二行开始
+                                    header: ['编号', '题目', '正确答案(A)', '备选答案1(B)', '备选答案2(C)', '备选答案3(D)', '备选答案4(E)', '备选答案5(F)', '备选答案6(G)', '备选答案7(H)', '正确答案选项']
+                                });
+                                console.log('使用自定义列名重新解析');
+                            }
+                        }
+                        
+                        console.log(`\n📊 处理工作表: ${sheetName}`);
+                        console.log(`数据行数: ${jsonData.length}`);
+                        
+                        let sheetLoaded = 0;
+                        let sheetErrors = 0;
+                        
+                        // 显示第一行数据的所有列名
+                        if (jsonData.length > 0) {
+                            console.log('列名:', Object.keys(jsonData[0]));
+                            console.log('第一行数据示例:', jsonData[0]);
+                        }
+                        
+                        // 根据文件名判断题型
+                        let questionType = 'single';
+                        if (file.name.includes('判断')) {
+                            questionType = 'judge';
+                        } else if (file.name.includes('多选')) {
+                            questionType = 'multi';
+                        }
+                        console.log(`题型判定: ${questionType}`);
+                        
+                        // 处理每道题
+                        jsonData.forEach((row, index) => {
+                            // 显示前3行的详细解析过程
+                            if (index < 3) {
+                                console.log(`\n解析第 ${index + 1} 行:`);
+                                console.log('题目内容:', row['题目'] || row['__EMPTY']);
+                                console.log('正确答案选项:', row['正确答案选项'] || row['__EMPTY_9']);
+                                if (questionType !== 'judge') {
+                                    console.log('选项A:', row['正确答案(A)'] || row['__EMPTY_1']);
+                                    console.log('选项B:', row['备选答案1(B)'] || row['__EMPTY_2']);
+                                }
+                            }
+                            
+                            // 跳过可能的标题行或说明行
+                            if (row['编号'] === '编号' || row['单选类'] === '编号') {
+                                console.log(`跳过标题行: ${index + 1}`);
+                                return;
+                            }
+                            
+                            // 处理题目内容（兼容__EMPTY格式）
+                            const questionText = row['题目'] || row['__EMPTY'];
+                            
+                            if (!questionText || questionText.toString().trim() === '' || questionText === '题目') {
+                                if (index < 10) {
+                                    console.log(`跳过空题目或标题行: ${index + 1}`);
+                                }
+                                return;
+                            }
+                            
+                            const question = parseQuestion(row, questionType, file.name);
+                            if (question) {
+                                allQuestions.push(question);
+                                sheetLoaded++;
+                                if (sheetLoaded <= 3) {
+                                    console.log(`✅ 成功解析题目 ${sheetLoaded}:`, question);
+                                }
+                            } else {
+                                sheetErrors++;
+                                if (sheetErrors <= 5) {
+                                    console.log(`❌ 无法解析第 ${index + 1} 行:`, {
+                                        题目: questionText,
+                                        答案: row['正确答案选项'] || row['__EMPTY_9'],
+                                        原因: '可能缺少选项或答案'
+                                    });
+                                }
+                            }
+                        });
+                        
+                        totalLoaded += sheetLoaded;
+                        totalErrors += sheetErrors;
+                        console.log(`\n📈 ${sheetName} 处理完成: 成功 ${sheetLoaded} 题, 失败 ${sheetErrors} 题`);
+                    });
+                    
+                    // 显示加载结果
+                    const fileList = document.getElementById('fileList');
+                    if (!fileList.innerHTML.includes('<h3>')) {
+                        fileList.innerHTML = '<h3>已加载的题库：</h3>';
+                    }
+                    fileList.innerHTML += `<p>✅ ${file.name} - 成功加载 ${totalLoaded} 题${totalErrors > 0 ? `，跳过 ${totalErrors} 行` : ''}</p>`;
+                    
+                    console.log('\n' + '='.repeat(50));
+                    console.log(`总计: 成功加载 ${totalLoaded} 题`);
+                    
+                    updateStats();
+                    if (allQuestions.length > 0) {
+                        document.getElementById('statsSection').style.display = 'block';
+                        document.getElementById('modeSection').style.display = 'block';
+                    }
+                    
+                } catch (error) {
+                    console.error('读取文件出错：', error);
+                    alert(`文件 ${file.name} 读取失败：${error.message}`);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // 解析题目
+        function parseQuestion(row, type, fileName) {
+            let questionText = '';
+            let answer = '';
+            let options = [];
+            
+            // 获取题目文本
+            const questionKeys = ['题目', '问题', 'Question', '题干', '内容'];
+            for (let key of questionKeys) {
+                if (row[key]) {
+                    questionText = row[key].toString().trim();
+                    break;
+                }
+            }
+            
+            if (!questionText || questionText === '') return null;
+            
+            // 判断题逻辑
+            if (type === 'judge') {
+                if (row['正确答案选项']) {
+                    const answerText = row['正确答案选项'].toString().trim();
+                    if (answerText === '√' || answerText === '正确' || answerText === '对' || answerText === 'T' || answerText === 'TRUE' || answerText === '1') {
+                        answer = 'A';
+                    } else if (answerText === '×' || answerText.toLowerCase() === 'x' || answerText === '错误' || answerText === '错' || answerText === 'F' || answerText === 'FALSE' || answerText === '0') {
+                        answer = 'B';
+                    }
+                }
+                options = [ { label: 'A', text: '正确' }, { label: 'B', text: '错误' } ];
+            } 
+            // 单选/多选题逻辑
+            else {
+                // 兼容多种答案列标题
+                if (row['正确答案选项']) {
+                    answer = row['正确答案选项'].toString().trim().toUpperCase();
+                } else if (row['答案']) { 
+                    answer = row['答案'].toString().trim().toUpperCase();
+                } else if (row['正确答案']) {
+                    answer = row['正确答案'].toString().trim().toUpperCase();
+                }
+
+                if (answer) {
+                    answer = answer.replace(/[^A-H]/g, '');
+                }
+                
+                // === 兼容多种选项格式的核心逻辑 START ===
+
+                // 优先查找格式: "正确答案(A)", "备选答案1(B)"...
+                const optionMapping = [
+                    { key: '正确答案(A)', label: 'A' }, { key: '备选答案1(B)', label: 'B' },
+                    { key: '备选答案2(C)', label: 'C' }, { key: '备选答案3(D)', label: 'D' }
+                ];
+                optionMapping.forEach(item => {
+                    if (row[item.key] && row[item.key].toString().trim() !== '') {
+                        options.push({ label: item.label, text: row[item.key].toString().trim() });
+                    }
+                });
+                
+                // 如果没找到，查找格式: "选项1", "选项2"... (这就是您需要的逻辑)
+                if (options.length === 0) {
+                    for (let i = 1; i <= 8; i++) { // 最多支持8个选项
+                        const key = '选项' + i;
+                        if (row[key] && row[key].toString().trim() !== '') {
+                            options.push({ label: String.fromCharCode(65 + i - 1), text: row[key].toString().trim() });
+                        } else {
+                            break; // 遇到空选项就停止
+                        }
+                    }
+                }
+
+                // 如果还没找到，查找格式: "A", "B"...
+                if (options.length === 0) {
+                    ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].forEach(label => {
+                        if (row[label] && row[label].toString().trim() !== '') {
+                            options.push({ label: label, text: row[label].toString().trim() });
+                        }
+                    });
+                }
+
+                // 如果还没找到，查找格式: "选项A", "选项B"...
+                 if (options.length === 0) {
+                    ['选项A', '选项B', '选项C', '选项D'].forEach((key, index) => {
+                        if (row[key] && row[key].toString().trim() !== '') {
+                            options.push({ label: String.fromCharCode(65 + index), text: row[key].toString().trim() });
+                        }
+                    });
+                }
+                // === 兼容多种选项格式的核心逻辑 END ===
+            }
+            
+            // 最终校验
+            if (questionText && options.length > 0 && answer) {
+                // 如果文件名是单选，但答案是多选格式，自动修正
+                if (type === 'single' && answer.length > 1) {
+                    type = 'multi';
+                }
+                return {
+                    type: type, question: questionText, options: options, answer: answer,
+                    source: fileName, userAnswer: null, isCorrect: null
+                };
+            }
+            // 如果校验失败，返回null
+            return null;
+        }
+
+        // 更新统计信息
+        function updateStats() {
+            const total = allQuestions.length;
+            const single = allQuestions.filter(q => q.type === 'single').length;
+            const multi = allQuestions.filter(q => q.type === 'multi').length;
+            const judge = allQuestions.filter(q => q.type === 'judge').length;
+            
+            document.getElementById('totalQuestions').textContent = total;
+            document.getElementById('singleChoice').textContent = single;
+            document.getElementById('multiChoice').textContent = multi;
+            document.getElementById('trueFalse').textContent = judge;
+        }
+
+        // 开始测验
+        function startQuiz(mode) {
+            if (allQuestions.length === 0) {
+                alert('请先上传题库文件！');
+                return;
+            }
+            
+            // 根据模式筛选题目
+            switch(mode) {
+                case 'all':
+                    currentQuestions = [...allQuestions];
+                    break;
+                case 'single':
+                    currentQuestions = allQuestions.filter(q => q.type === 'single');
+                    break;
+                case 'multi':
+                    currentQuestions = allQuestions.filter(q => q.type === 'multi');
+                    break;
+                case 'judge':
+                    currentQuestions = allQuestions.filter(q => q.type === 'judge');
+                    break;
+                case 'random':
+                    currentQuestions = shuffleArray([...allQuestions]).slice(0, 60);
+                    break;
+                case 'error':
+                    currentQuestions = [...errorQuestions];
+                    if (currentQuestions.length === 0) {
+                        alert('暂无错题！');
+                        return;
+                    }
+                    break;
+            }
+            
+            if (currentQuestions.length === 0) {
+                alert('该类型暂无题目！');
+                return;
+            }
+            
+            // 重置状态
+            currentIndex = 0;
+            userAnswers = new Array(currentQuestions.length).fill(null);
+            
+            // 显示测验界面
+            document.getElementById('quizSection').style.display = 'block';
+            document.getElementById('questionContainer').style.display = 'block';
+            
+            // 生成快速导航
+            generateQuickNav();
+            
+            // 显示第一题
+            showQuestion();
+        }
+
+        // 生成快速导航
+        function generateQuickNav() {
+            const navContainer = document.getElementById('quickNav');
+            navContainer.innerHTML = '';
+            
+            for (let i = 0; i < currentQuestions.length; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'nav-btn';
+                btn.textContent = i + 1;
+                btn.onclick = () => jumpToQuestion(i);
+                navContainer.appendChild(btn);
+            }
+        }
+
+        // 跳转到指定题目
+        function jumpToQuestion(index) {
+            currentIndex = index;
+            showQuestion();
+        }
+
+        // 显示题目
+        function showQuestion() {
+            const question = currentQuestions[currentIndex];
+            
+            // 更新题号
+            document.getElementById('questionNumber').textContent = `第 ${currentIndex + 1} / ${currentQuestions.length} 题`;
+            
+            // 更新题型
+            const typeMap = {
+                'single': '单选题',
+                'multi': '多选题',
+                'judge': '判断题'
+            };
+            document.getElementById('questionType').textContent = typeMap[question.type];
+            
+            // 更新题目
+            document.getElementById('questionText').textContent = question.question;
+            
+            // 生成选项
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach(option => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.innerHTML = `
+                    <span class="option-label">${option.label}.</span>
+                    ${option.text}
+                `;
+                optionDiv.onclick = () => selectOption(option.label, question.type);
+                
+                // 如果已经选择过，显示选中状态
+                if (userAnswers[currentIndex]) {
+                    if (question.type === 'multi') {
+                        if (userAnswers[currentIndex].includes(option.label)) {
+                            optionDiv.classList.add('selected');
+                        }
+                    } else if (userAnswers[currentIndex] === option.label) {
+                        optionDiv.classList.add('selected');
+                    }
+                }
+                
+                optionsContainer.appendChild(optionDiv);
+            });
+            
+            // 隐藏答案
+            document.getElementById('answerDisplay').classList.remove('show');
+            
+            // 更新进度条
+            updateProgress();
+            
+            // 更新导航按钮状态
+            updateNavButtons();
+        }
+
+        // 选择选项
+        function selectOption(label, type) {
+            if (type === 'multi') {
+                // 多选题逻辑
+                if (!userAnswers[currentIndex]) {
+                    userAnswers[currentIndex] = [];
+                }
+                
+                const index = userAnswers[currentIndex].indexOf(label);
+                if (index > -1) {
+                    userAnswers[currentIndex].splice(index, 1);
+                } else {
+                    userAnswers[currentIndex].push(label);
+                }
+                userAnswers[currentIndex].sort();
+            } else {
+                // 单选或判断题
+                userAnswers[currentIndex] = label;
+            }
+            
+            // 更新显示
+            showQuestion();
+        }
+
+        // 提交答案
+
+        function submitAnswer() {
+
+            const question = currentQuestions[currentIndex];
+
+            const userAnswer = userAnswers[currentIndex];
+
+
+
+            if (!userAnswer || (Array.isArray(userAnswer) && userAnswer.length === 0)) {
+
+                alert('请选择答案！');
+
+                return;
+
+            }
+
+
+
+            // 检查答案
+
+            let isCorrect = false;
+
+            if (question.type === 'multi') {
+
+                // 多选题需要答案完全匹配
+
+                const userAnswerStr = Array.isArray(userAnswer) ? userAnswer.sort().join('') : userAnswer;
+
+                const correctAnswerStr = question.answer.split('').sort().join('');
+
+                isCorrect = userAnswerStr === correctAnswerStr;
+
+            } else {
+
+                isCorrect = userAnswer === question.answer;
+
+            }
+
+
+
+            question.userAnswer = userAnswer;
+
+            question.isCorrect = isCorrect;
+
+
+
+            // 显示结果
+
+            const options = document.querySelectorAll('.option');
+
+            options.forEach(option => {
+
+                const label = option.querySelector('.option-label').textContent.replace('.', '');
+
+
+
+                if (question.type === 'multi') {
+
+                    if (question.answer.includes(label)) {
+
+                        option.classList.add('correct');
+
+                    } else if (Array.isArray(userAnswer) && userAnswer.includes(label)) {
+
+                        option.classList.add('incorrect');
+
+                    }
+
+                } else {
+
+                    if (label === question.answer) {
+
+                        option.classList.add('correct');
+
+                    } else if (label === userAnswer) {
+
+                        option.classList.add('incorrect');
+
+                    }
+
+                }
+
+            });
+
+
+
+            // 显示答案
+
+            showAnswer();
+
+
+
+            // 如果答错，加入错题本 (已修复)
+
+            if (!isCorrect && !errorQuestions.some(err_q => err_q.question === question.question)) {
+
+                errorQuestions.push(question);
+
+            }
+
+
+
+            // 更新导航按钮
+
+            updateNavButtons();
+
+        }
+
+        // 显示答案
+        function showAnswer() {
+            const question = currentQuestions[currentIndex];
+            let answerText = question.answer;
+            
+            // 对于多选题，将答案格式化为更易读的形式
+            if (question.type === 'multi') {
+                answerText = question.answer.split('').join('、');
+            }
+            
+            document.getElementById('correctAnswer').textContent = answerText;
+            
+            // 如果有解析，显示解析
+            if (question.explanation) {
+                document.getElementById('explanation').innerHTML = `<strong>解析：</strong>${question.explanation}`;
+            } else {
+                document.getElementById('explanation').innerHTML = '';
+            }
+            
+            document.getElementById('answerDisplay').classList.add('show');
+        }
+
+        // 上一题
+        function previousQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                showQuestion();
+            }
+        }
+
+        // 下一题
+        function nextQuestion() {
+            if (currentIndex < currentQuestions.length - 1) {
+                currentIndex++;
+                showQuestion();
+            } else {
+                // 最后一题，显示结果
+                showResult();
+            }
+        }
+
+        // 更新进度
+        function updateProgress() {
+            const progress = ((currentIndex + 1) / currentQuestions.length) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+        }
+
+        // 更新导航按钮状态
+        function updateNavButtons() {
+            const navButtons = document.querySelectorAll('.nav-btn');
+            navButtons.forEach((btn, index) => {
+                btn.className = 'nav-btn';
+                if (index === currentIndex) {
+                    btn.classList.add('current');
+                } else if (userAnswers[index]) {
+                    btn.classList.add('answered');
+                }
+            });
+        }
+
+        // 显示结果
+        function showResult() {
+            const correct = currentQuestions.filter(q => q.isCorrect === true).length;
+            const incorrect = currentQuestions.filter(q => q.isCorrect === false).length;
+            const unanswered = currentQuestions.length - correct - incorrect;
+            
+            document.getElementById('correctCount').textContent = correct;
+            document.getElementById('incorrectCount').textContent = incorrect + unanswered;
+            
+            const accuracy = currentQuestions.length > 0 ? 
+                Math.round((correct / currentQuestions.length) * 100) : 0;
+            document.getElementById('accuracy').textContent = accuracy + '%';
+            
+            document.getElementById('resultModal').classList.add('show');
+        }
+
+        // 结束测验
+        function endQuiz() {
+            if (confirm('确定要结束本次练习吗？')) {
+                showResult();
+            }
+        }
+
+        // 关闭模态框
+        function closeModal() {
+            document.getElementById('resultModal').classList.remove('show');
+        }
+
+        // 查看错题
+        function reviewErrors() {
+            closeModal();
+            startQuiz('error');
+        }
+
+        // 工具函数：打乱数组
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+	// 新增：清空所有数据的功能
+	function clearAllData() {
+    		if (confirm('确定要清空所有已加载的题目和错题记录吗？')) {
+      		  allQuestions = [];
+        	  errorQuestions = [];
+       		  updateStats(); // 这会将统计数据更新为0
+        	  document.getElementById('fileList').innerHTML = '';
+
+       		 // 隐藏统计和模式选择区域
+       		 document.getElementById('statsSection').style.display = 'none';
+       		 document.getElementById('modeSection').style.display = 'none';
+        	 document.getElementById('quizSection').style.display = 'none';
+
+        alert('题库已清空！');
+    }
+}
+
+        
+        // 显示调试信息
+        function showDebugInfo() {
+            console.log('📊 调试信息');
+            console.log('='.repeat(50));
+            console.log('总题目数:', allQuestions.length);
+            console.log('单选题:', allQuestions.filter(q => q.type === 'single').length);
+            console.log('多选题:', allQuestions.filter(q => q.type === 'multi').length);
+            console.log('判断题:', allQuestions.filter(q => q.type === 'judge').length);
+            console.log('错题本:', errorQuestions.length);
+            
+            if (allQuestions.length > 0) {
+                console.log('\n前3道题示例:');
+                allQuestions.slice(0, 3).forEach((q, i) => {
+                    console.log(`\n题目 ${i + 1}:`);
+                    console.log('类型:', q.type);
+                    console.log('题目:', q.question);
+                    console.log('选项:', q.options);
+                    console.log('答案:', q.answer);
+                });
+            }
+            
+            alert(`调试信息已输出到控制台\n总题目数: ${allQuestions.length}\n请按F12查看详细信息`);
+        }
+        
+        // 测试文件读取
+        async function testFileReading() {
+            const fileInput = document.getElementById('fileInput');
+            if (fileInput.files.length === 0) {
+                alert('请先选择文件');
+                return;
+            }
+            
+            const file = fileInput.files[0];
+            console.log('\n🧪 测试文件读取');
+            console.log('文件名:', file.name);
+            console.log('文件大小:', file.size, 'bytes');
+            console.log('文件类型:', file.type);
+            
+            try {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, {type: 'array'});
+                    
+                    console.log('\n📋 工作簿信息:');
+                    console.log('工作表数量:', workbook.SheetNames.length);
+                    console.log('工作表名称:', workbook.SheetNames);
+                    
+                    // 读取第一个工作表
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(firstSheet);
+                    
+                    console.log('\n📄 第一个工作表数据:');
+                    console.log('数据行数:', jsonData.length);
+                    
+                    if (jsonData.length > 0) {
+                        console.log('\n列名:', Object.keys(jsonData[0]));
+                        console.log('\n前3行原始数据:');
+                        jsonData.slice(0, 3).forEach((row, i) => {
+                            console.log(`\n第 ${i + 1} 行:`);
+                            Object.entries(row).forEach(([key, value]) => {
+                                if (value !== undefined && value !== null && value !== '') {
+                                    console.log(`  ${key}: ${value}`);
+                                }
+                            });
+                        });
+                    }
+                    
+                    alert('文件读取测试完成！请查看控制台获取详细信息。');
+                };
+                reader.readAsArrayBuffer(file);
+            } catch (error) {
+                console.error('测试失败:', error);
+                alert('测试失败: ' + error.message);
+            }
+        }
+
+        // 初始化时自动加载题库文件
+        window.addEventListener('load', async function() {
+            console.log('🚀 页面加载完成，尝试自动加载题库文件...');
+            
+            try {
+                // 尝试自动加载上传的文件
+                const files = [
+                    {name: '修.xls', type: 'single'},
+                    {name: '判断（390核对4.26）.xls', type: 'judge'},
+                    {name: '多选（308核对4.26）.xls', type: 'multi'}
+                ];
+                
+                for (let fileInfo of files) {
+                    try {
+                        console.log(`\n尝试自动加载: ${fileInfo.name}`);
+                        const response = await window.fs.readFile(fileInfo.name);
+                        const workbook = XLSX.read(response, {type: 'array'});
+                        
+                        let loadedCount = 0;
+                        workbook.SheetNames.forEach(sheetName => {
+                            const worksheet = workbook.Sheets[sheetName];
+                            const jsonData = XLSX.utils.sheet_to_json(worksheet);
+                            
+                            console.log(`  工作表 ${sheetName}: ${jsonData.length} 行数据`);
+                            
+                            jsonData.forEach((row, index) => {
+                                // 跳过可能的标题行或说明行
+                                if (row['编号'] === '编号' || !row['题目']) {
+                                    return;
+                                }
+                                
+                                const question = parseQuestion(row, fileInfo.type, fileInfo.name);
+                                if (question) {
+                                    allQuestions.push(question);
+                                    loadedCount++;
+                                }
+                            });
+                        });
+                        
+                        document.getElementById('fileList').innerHTML += `<p>✅ ${fileInfo.name} - 自动加载 ${loadedCount} 题</p>`;
+                        console.log(`  成功加载 ${loadedCount} 题`);
+                    } catch (e) {
+                        console.log(`  ❌ 无法自动加载 ${fileInfo.name}:`, e.message);
+                    }
+                }
+                
+                if (allQuestions.length > 0) {
+                    updateStats();
+                    document.getElementById('statsSection').style.display = 'block';
+                    document.getElementById('modeSection').style.display = 'block';
+                    document.getElementById('fileList').innerHTML = '<h3>已加载的题库：</h3>' + document.getElementById('fileList').innerHTML;
+                    console.log(`\n✅ 自动加载完成，共加载 ${allQuestions.length} 题`);
+                } else {
+                    console.log('\n⚠️ 未能自动加载任何题目，请手动上传文件');
+                }
+            } catch (error) {
+                console.log('自动加载失败，请手动上传文件:', error);
+            }
+        });
+    </script>
+</body>
+</html>
